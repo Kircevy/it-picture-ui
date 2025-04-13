@@ -82,9 +82,14 @@ const router = createRouter({
       component: AddSpacePage,
     },
     {
-      path: '/forum',
-      name: '论坛',
-      component: () => import('@/pages/ForumPage.vue'),
+      path: '/community',
+      name: '社区',
+      component: () => import('@/pages/CommunityPage.vue'),
+    },
+    {
+      path: '/community/createPost',
+      name: '发布文章',
+      component: () => import('@/pages/CommunityPostCreate.vue'),
     },
     {
       path: '/chat-list',

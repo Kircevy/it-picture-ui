@@ -24,6 +24,7 @@
       breakpoint="lg"
       collapsed-width="0"
       class="custom-sider"
+      :collapsed="collapsed"
     >
       <a-menu
         v-model:selectedKeys="current"
@@ -38,13 +39,21 @@
 <script lang="ts" setup>
 import { computed, h, ref, watchEffect } from 'vue'
 import { PictureOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons-vue'
-import { useRouter } from 'vue-router'
-import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
-import { SPACE_TYPE_ENUM } from '@/constants/space.ts'
-import { listMyTeamSpaceUsingPost } from '@/api/spaceUserController.ts'
+import { useRouter, useRoute } from 'vue-router'
+import { useLoginUserStore } from '@/stores/useLoginUserStore'
+import { SPACE_TYPE_ENUM } from '@/constants/space'
+import { listMyTeamSpaceUsingPost } from '@/api/spaceUserController'
 import { message } from 'ant-design-vue'
 
 const loginUserStore = useLoginUserStore()
+const router = useRouter()
+const route = useRoute()
+
+// 侧边栏折叠状态
+const collapsed = computed(() => {
+  // 在社区相关页面自动折叠侧边栏
+  return route.path.includes('/community')
+})
 
 // 固定的菜单列表
 const fixedMenuItems = [
@@ -109,7 +118,6 @@ watchEffect(() => {
   }
 })
 
-const router = useRouter()
 // 当前要高亮的菜单项
 const current = ref<string[]>([])
 // 监听路由变化，更新高亮菜单项

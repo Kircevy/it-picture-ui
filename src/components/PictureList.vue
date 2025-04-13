@@ -49,10 +49,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import {
-  DeleteOutlined,
-  EditOutlined,
-  SearchOutlined,
-  ShareAltOutlined,
   EyeOutlined,
   LikeOutlined,
   MessageOutlined,

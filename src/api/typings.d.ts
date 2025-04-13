@@ -5,6 +5,18 @@ declare namespace API {
     message?: string
   }
 
+  type BaseResponseCommunityPost_ = {
+    code?: number
+    data?: CommunityPost
+    message?: string
+  }
+
+  type BaseResponseCommunityPostVO_ = {
+    code?: number
+    data?: CommunityPostVO
+    message?: string
+  }
+
   type BaseResponseCreateOutPaintingTaskResponse_ = {
     code?: number
     data?: CreateOutPaintingTaskResponse
@@ -77,6 +89,12 @@ declare namespace API {
     message?: string
   }
 
+  type BaseResponseListTag_ = {
+    code?: number
+    data?: Tag[]
+    message?: string
+  }
+
   type BaseResponseLoginUserVO_ = {
     code?: number
     data?: LoginUserVO
@@ -86,6 +104,18 @@ declare namespace API {
   type BaseResponseLong_ = {
     code?: number
     data?: number
+    message?: string
+  }
+
+  type BaseResponsePageCommunityPost_ = {
+    code?: number
+    data?: PageCommunityPost_
+    message?: string
+  }
+
+  type BaseResponsePageCommunityPostVO_ = {
+    code?: number
+    data?: PageCommunityPostVO_
     message?: string
   }
 
@@ -179,6 +209,86 @@ declare namespace API {
     message?: string
   }
 
+  type CommunityPost = {
+    commentCount?: number
+    communityId?: number
+    content?: string
+    createTime?: string
+    id?: number
+    imageUrl?: string
+    isDelete?: number
+    isEssence?: boolean
+    isTop?: boolean
+    likeCount?: number
+    reviewMessage?: string
+    reviewStatus?: number
+    reviewTime?: string
+    reviewerId?: number
+    status?: number
+    summary?: string
+    title?: string
+    updateTime?: string
+    userId?: number
+    viewCount?: number
+  }
+
+  type CommunityPostAddRequest = {
+    communityId?: number
+    content?: string
+    imageUrl?: string
+    summary?: string
+    tags?: string[]
+    title?: string
+  }
+
+  type CommunityPostEditRequest = {
+    content?: string
+    id?: number
+    imageUrl?: string
+    summary?: string
+    tags?: string[]
+    title?: string
+  }
+
+  type CommunityPostQueryRequest = {
+    communityId?: number
+    current?: number
+    essenceOnly?: boolean
+    hotOrder?: boolean
+    id?: number
+    pageSize?: number
+    searchText?: string
+    sortField?: string
+    sortOrder?: string
+    tags?: string[]
+    title?: string
+    topOnly?: boolean
+    userId?: number
+  }
+
+  type CommunityPostVO = {
+    commentCount?: number
+    communityId?: number
+    communityName?: string
+    content?: string
+    hasFavorited?: boolean
+    hasLiked?: boolean
+    id?: number
+    imageUrl?: string
+    isEssence?: boolean
+    isTop?: boolean
+    likeCount?: number
+    status?: number
+    summary?: string
+    tagList?: string[]
+    title?: string
+    userAvatar?: string
+    userId?: number
+    userName?: string
+    viewCount?: number
+    createTime?: string
+  }
+
   type CreateOutPaintingTaskResponse = {
     code?: string
     message?: string
@@ -192,6 +302,21 @@ declare namespace API {
   }
 
   type DeleteRequest = {
+    id?: number
+  }
+
+  type favoriteCommunityPostUsingPOSTParams = {
+    /** id */
+    id?: number
+  }
+
+  type getCommunityPostByIdUsingGETParams = {
+    /** id */
+    id?: number
+  }
+
+  type getCommunityPostVOByIdUsingGETParams = {
+    /** id */
     id?: number
   }
 
@@ -240,6 +365,11 @@ declare namespace API {
     thumbUrl?: string
   }
 
+  type likeCommunityPostUsingPOSTParams = {
+    /** id */
+    id?: number
+  }
+
   type LoginUserVO = {
     createTime?: string
     editTime?: string
@@ -267,6 +397,22 @@ declare namespace API {
     taskId?: string
     taskMetrics?: TaskMetrics
     taskStatus?: string
+  }
+
+  type PageCommunityPost_ = {
+    current?: number
+    pages?: number
+    records?: CommunityPost[]
+    size?: number
+    total?: number
+  }
+
+  type PageCommunityPostVO_ = {
+    current?: number
+    pages?: number
+    records?: CommunityPostVO[]
+    size?: number
+    total?: number
   }
 
   type PagePicture_ = {
@@ -631,6 +777,20 @@ declare namespace API {
     userId?: number
   }
 
+  type Tag = {
+    category?: string
+    createTime?: string
+    followerCount?: number
+    icon?: string
+    id?: number
+    isDelete?: number
+    name?: string
+    postCount?: number
+    sortOrder?: number
+    status?: number
+    updateTime?: string
+  }
+
   type TaskMetrics = {
     failed?: number
     succeeded?: number
@@ -640,6 +800,16 @@ declare namespace API {
   type testDownloadFileUsingGETParams = {
     /** filepath */
     filepath?: string
+  }
+
+  type unfavoriteCommunityPostUsingPOSTParams = {
+    /** id */
+    id?: number
+  }
+
+  type unlikeCommunityPostUsingPOSTParams = {
+    /** id */
+    id?: number
   }
 
   type uploadPictureUsingPOSTParams = {

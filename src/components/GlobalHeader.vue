@@ -259,18 +259,18 @@ const originItems = [
     title: '主页',
   },
   {
-    key: '/forum',
+    key: '/community',
     icon: () =>
       h(FileTextOutlined, {
         style: {
           fontSize: '18px',
-          color: route.path === '/forum' ? iconColors.spaces.active : iconColors.spaces.default,
-          filter: route.path === '/forum' ? `drop-shadow(0 2px 4px ${iconColors.spaces.shadow})` : 'none',
+          color: route.path === '/community' ? iconColors.spaces.active : iconColors.spaces.default,
+          filter: route.path === '/community' ? `drop-shadow(0 2px 4px ${iconColors.spaces.shadow})` : 'none',
           transition: 'all 0.3s ease',
         },
       }),
-    label: '论坛',
-    title: '论坛',
+    label: '社区',
+    title: '社区',
   },
   {
     key: '/add_picture',
