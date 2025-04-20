@@ -214,6 +214,7 @@ declare namespace API {
     communityId?: number
     content?: string
     createTime?: string
+    favourCount?: number
     id?: number
     imageUrl?: string
     isDelete?: number
@@ -271,6 +272,8 @@ declare namespace API {
     communityId?: number
     communityName?: string
     content?: string
+    createTime?: string
+    favourCount?: number
     hasFavorited?: boolean
     hasLiked?: boolean
     id?: number
@@ -278,7 +281,6 @@ declare namespace API {
     isEssence?: boolean
     isTop?: boolean
     likeCount?: number
-    favourCount?: number
     status?: number
     summary?: string
     tagList?: string[]
@@ -287,7 +289,6 @@ declare namespace API {
     userId?: number
     userName?: string
     viewCount?: number
-    createTime?: string
   }
 
   type CreateOutPaintingTaskResponse = {
@@ -366,9 +367,23 @@ declare namespace API {
     thumbUrl?: string
   }
 
+  type isBizLikedUsingGETParams = {
+    /** objectId */
+    objectId?: number
+  }
+
   type likeCommunityPostUsingPOSTParams = {
     /** id */
     id?: number
+  }
+
+  type LikeRecordFormDTO = {
+    /** 是否点赞，true：点赞；false：取消点赞 */
+    liked?: boolean
+    /** 点赞业务类型 */
+    objType?: string
+    /** 点赞业务id */
+    objectId?: number
   }
 
   type LoginUserVO = {
@@ -474,6 +489,7 @@ declare namespace API {
     category?: string
     createTime?: string
     editTime?: string
+    favourNum?: number
     id?: number
     introduction?: string
     isDelete?: number
@@ -490,10 +506,12 @@ declare namespace API {
     reviewerId?: number
     spaceId?: number
     tags?: string
+    thumbNum?: number
     thumbnailUrl?: string
     updateTime?: string
     url?: string
     userId?: number
+    viewNum?: number
   }
 
   type PictureEditByBatchRequest = {

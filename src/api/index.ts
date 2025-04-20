@@ -5,6 +5,7 @@
 import * as communityPostController from './communityPostController'
 import * as fileController from './fileController'
 import * as mainController from './mainController'
+import * as likeRecordController from './likeRecordController'
 import * as pictureController from './pictureController'
 import * as spaceController from './spaceController'
 import * as spaceAnalyzeController from './spaceAnalyzeController'
@@ -15,6 +16,7 @@ export default {
   communityPostController,
   fileController,
   mainController,
+  likeRecordController,
   pictureController,
   spaceController,
   spaceAnalyzeController,

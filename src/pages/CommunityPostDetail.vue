@@ -30,7 +30,7 @@
       <div class="post-stats">
         <div class="post-stats-sticky">
           <div class="stat-item" @click="handleLike">
-            <like-outlined :class="{ liked: userLiked }" />
+            <like-outlined :class="{ liked: isLiked }" />
             <span class="stat-value">{{ postVO?.likeCount || 0 }}</span>
             <span class="stat-label">点赞</span>
           </div>
@@ -165,10 +165,13 @@ import {
 } from '@ant-design/icons-vue'
 import { onMounted, ref, computed } from 'vue'
 import { getCommunityPostVoByIdUsingGet } from '@/api/communityPostController'
+import { isBizLikedUsingGet, addLikeRecordUsingPost } from '@/api/likeRecordController'
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
 import MarkdownIt from 'markdown-it'
 import { RouterLink } from 'vue-router'
+// 引入API类型命名空间
+import '@/api/typings.d.ts'
 
 const md = new MarkdownIt({
   html: true,
@@ -188,6 +191,7 @@ const props = defineProps({
 })
 
 const postVO = ref<API.CommunityPostVO>()
+const isLiked = ref(false)
 
 // 判断内容是否是HTML格式
 const isHtmlContent = computed(() => {
@@ -248,22 +252,41 @@ const getPostVoById = async () => {
 
 onMounted(() => {
   getPostVoById()
+  isUserLiked()
 })
 
 // 用户交互状态
-const userLiked = ref(false)
 const userFavorited = ref(false)
 
 // 点赞处理函数
-const handleLike = () => {
-  userLiked.value = !userLiked.value
-  if (postVO.value) {
-    if (userLiked.value) {
-      postVO.value.likeCount = (postVO.value.likeCount || 0) + 1
-    } else {
-      postVO.value.likeCount = Math.max((postVO.value.likeCount || 0) - 1, 0)
+const handleLike = async () => {
+  try {
+    const liked = !isLiked.value
+    const requestData = {
+      liked: liked,
+      objType: 'POST',
+      objectId: props.id, // 确保objectId是数字类型
     }
-    // 实际项目中应该调用API更新点赞状态
+
+    console.log('发送点赞/取消点赞请求:', requestData)
+
+    const res = await addLikeRecordUsingPost(requestData, {})
+
+    console.log('点赞/取消点赞响应:', res)
+
+    // 后端没有返回错误信息，我们认为操作成功
+    isLiked.value = liked
+    if (postVO.value) {
+      if (liked) {
+        postVO.value.likeCount = (postVO.value.likeCount || 0) + 1
+      } else {
+        postVO.value.likeCount = Math.max((postVO.value.likeCount || 0) - 1, 0)
+      }
+    }
+    message.success(liked ? '点赞成功' : '已取消点赞')
+  } catch (error) {
+    console.error('点赞/取消点赞出错:', error)
+    message.error('操作失败，请稍后再试')
   }
 }
 
@@ -285,6 +308,24 @@ const scrollToComments = () => {
   // 实际项目中应该滚动到评论区域
   // 如果有评论区元素可以使用下面的代码：
   // document.querySelector('.comments-section')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+// 当前用户是否点赞了
+const isUserLiked = async () => {
+  try {
+    console.log('查询点赞状态，objectId:', props.id)
+    const res = await isBizLikedUsingGet({ objectId: props.id }, {})
+    console.log('查询点赞状态响应:', res)
+
+    if (res.data && res.data.code === 0) {
+      isLiked.value = res.data.data || false
+      console.log('当前点赞状态:', isLiked.value)
+    } else {
+      console.error('查询点赞状态失败:', res)
+    }
+  } catch (error) {
+    console.error('查询点赞状态出错:', error)
+  }
 }
 </script>
 
@@ -833,5 +874,4 @@ const scrollToComments = () => {
 :deep(.submit-button:active) {
   transform: translateY(1px);
 }
-
 </style>
