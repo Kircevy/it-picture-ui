@@ -15,6 +15,7 @@ import SpaceAnalyzePage from '@/pages/SpaceAnalyzePage.vue'
 import SpaceUserManagePage from '@/pages/admin/SpaceUserManagePage.vue'
 import UserExchangeVipPage from '@/pages/UserExchangeVipPage.vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
+import MssageCenterPage from '@/pages/MessageCenterPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -92,6 +93,12 @@ const router = createRouter({
       component: () => import('@/pages/CommunityPostCreate.vue'),
     },
     {
+      path: '/community/postDetail/:id',
+      name: '文章详情',
+      component: () => import('@/pages/CommunityPostDetail.vue'),
+      props: true,
+    },
+    {
       path: '/chat-list',
       name: '聊天列表',
       component: () => import('@/pages/ChatListPage.vue'),
@@ -99,7 +106,7 @@ const router = createRouter({
     {
       path: '/message-center',
       name: '消息',
-      component: () => import('@/pages/MessageCenterPage.vue'),
+      component: MssageCenterPage
     },
     {
       path: '/my_space',

@@ -7,7 +7,7 @@
           <h1 class="site-title">智绘灵图社区</h1>
           <div class="search-box">
             <a-input-search
-              v-model:value="CommunityPostQueryRequest.searchText"
+              v-model:value="searchParams.searchText"
               placeholder="输入文章、标签进行搜索"
               style="width: 300px"
               @search="onSearch"
@@ -16,7 +16,7 @@
         </div>
         <div class="header-right">
           <RouterLink to="/community/createPost">
-            <a-button type="primary">
+            <a-button class="submit-button">
               <edit-outlined />
               写文章
             </a-button>
@@ -49,20 +49,26 @@
         <div class="sidebar-tags">
           <h3>热门标签</h3>
           <div class="tag-list">
-            <a-tag v-for="(tag, index) in postTags" :key="index" :color="getTagColor(tag.category)" class="tag-item">{{ tag.name }}</a-tag>
+            <a-tag
+              v-for="(tag, index) in postTags"
+              :key="index"
+              :color="getTagColor(tag.category)"
+              class="tag-item"
+              >{{ tag.name }}</a-tag
+            >
           </div>
         </div>
       </div>
       <!-- 中间文章列表 -->
       <div class="main-content">
         <div class="content-tabs">
-          <a-tabs v-model:activeKey="activeTab">
-            <a-tab-pane key="recommend" tab="推荐">
-              <div class="post-list">
-                <div v-for="(post, index) in communityPosts" :key="index" class="post-item">
+          <a-tabs v-model:activeKey="activeTab" >
+            <a-tab-pane key="recommend" tab="推荐" >
+              <div class="post-list" >
+                <div v-for="(post, index) in communityPosts" :key="index" class="post-item" @click="handlePostClick(post.id)">
                   <div class="post-info">
-                    <div class="post-title">{{ post?.title }}</div>
-                    <div class="post-summary">{{ post?.summary }}</div>
+                    <div class="post-title" v-html="highlightText(post?.title)"></div>
+                    <div class="post-summary" v-html="highlightText(post?.summary)"></div>
                     <div class="post-meta">
                       <img
                         :src="post?.userAvatar || '/default-avatar.png'"
@@ -70,15 +76,17 @@
                         alt="user avatar"
                       />
                       <span class="author">{{ post?.userName }}</span>
-                      <span class="time">{{ dayjs(post?.createTime).format('YYYY-MM-DD HH:mm:ss') }}</span>
+                      <span class="time">{{
+                        dayjs(post?.createTime).format('YYYY-MM-DD HH:mm:ss')
+                      }}</span>
                       <span class="tags">
                         <a-tag v-for="tag in post?.tagList" :key="tag" :color="getTagColor(tag)">
                           {{ tag }}
                         </a-tag>
                       </span>
                       <span class="stats">
-                        <eye-outlined /> {{ post?.viewCount }} <like-outlined /> {{ post?.likeCount }}
-                        <message-outlined /> {{ post?.commentCount }}
+                        <eye-outlined /> {{ post?.viewCount }} <like-outlined />
+                        {{ post?.likeCount }} <message-outlined /> {{ post?.commentCount }}
                       </span>
                     </div>
                   </div>
@@ -93,8 +101,8 @@
                 <!-- 热门文章列表，与推荐相同，实际项目中可根据不同接口展示 -->
                 <div v-for="(post, index) in hotcommunityPosts" :key="index" class="post-item">
                   <div class="post-info">
-                    <div class="post-title">{{ post.title }}</div>
-                    <div class="post-summary">{{ post.summary }}</div>
+                    <div class="post-title" v-html="highlightText(post.title)"></div>
+                    <div class="post-summary" v-html="highlightText(post.summary)"></div>
                     <div class="post-meta">
                       <span class="author">{{ post.author }}</span>
                       <span class="time">{{ post.time }}</span>
@@ -205,9 +213,7 @@
               </div>
             </div>
             <div class="hot-post-item">
-              <div class="hot-post-title">
-                DeepSeek-R1本地部署指南：Windows和Mac平台的部署流程
-              </div>
+              <div class="hot-post-title">DeepSeek-R1本地部署指南：Windows和Mac平台的部署流程</div>
               <div class="hot-post-meta">
                 <span><eye-outlined /> 1.5万</span>
                 <span><like-outlined /> 432</span>
@@ -257,14 +263,50 @@ import { getTagListUsingGet } from '@/api/tagController.ts'
 import { listCommunityPostVoByPageUsingPost } from '@/api/communityPostController.ts'
 import { message } from 'ant-design-vue'
 // 使用 dayjs 等库格式化
-import dayjs from 'dayjs';
+import dayjs from 'dayjs'
+import router from '@/router'
 
+// 点击文章跳转到详情页
+const handlePostClick = (id : number) => {
+  router.push({
+    path: `/community/postDetail/${id}`,
+    // params: { id }         // 传递参数
+  })
+}
 
 const activeTab = ref('recommend')
 
 // 搜索功能
-const onSearch = (value: string) => {
-  console.log('搜索：', value)
+const onSearch = () => {
+  fetchPosts()
+}
+
+// 高亮显示搜索词
+const highlightText = (text: string | undefined) => {
+  if (!text || !searchParams.searchText || searchParams.searchText.trim() === '') return text || ''
+
+  // 将搜索词中的特殊字符进行转义，避免正则表达式错误
+  const escapeRegExp = (string: string) => {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  }
+
+  const searchWords = searchParams.searchText
+  let highlightedText = text
+  const escapedWord = escapeRegExp(searchWords.trim())
+  if (escapedWord) {
+    const regex = new RegExp(`(${escapedWord})`, 'gi')
+    highlightedText = highlightedText.replace(regex, '<span class="highlight">$1</span>')
+  }
+  // 应用高亮
+  // searchWords.forEach((word) => {
+  //   const escapedWord = escapeRegExp(word.trim())
+  //   if (escapedWord) {
+  //     const regex = new RegExp(`(${escapedWord})`, 'gi')
+  //     highlightedText = highlightedText.replace(regex, '<span class="highlight">$1</span>')
+  //   }
+  // })
+
+  return highlightedText
 }
 
 // 获取标签颜色
@@ -288,34 +330,34 @@ const getTagColor = (tag?: string | null) => {
   return colors[hash % colors.length]
 }
 
-const postTags = ref<API.Tag[]>([]);
+const postTags = ref<API.Tag[]>([])
 const getPostTags = async () => {
-    const response = await getTagListUsingGet();
-    if (response.data.code === 0){
-      postTags.value = response.data.data ?? [];
-    }else {
-      message.error('获取图片列表失败，' + response.data.message)
-    }
-}
-
-// 获取文章数据
-const communityPosts = ref<API.CommunityPostVO[]>([])
-const CommunityPostQueryRequest = reactive<API.CommunityPostQueryRequest>({
-  current: 1,
-  pageSize: 10,
-  sortField: 'createTime',
-  sortOrder: 'descend',
-});
-const fetchPosts = async () => {
-  const response = await listCommunityPostVoByPageUsingPost(CommunityPostQueryRequest, {});
-  if (response.data.code === 0){
-    // 获取成功
-    communityPosts.value = response.data.data?.records ?? []
-  }else {
+  const response = await getTagListUsingGet()
+  if (response.data.code === 0) {
+    postTags.value = response.data.data ?? []
+  } else {
     message.error('获取图片列表失败，' + response.data.message)
   }
 }
 
+// 获取文章数据
+const communityPosts = ref<API.CommunityPostVO[]>([])
+const searchParams = reactive<API.CommunityPostQueryRequest>({
+  current: 1,
+  pageSize: 10,
+  sortField: 'createTime',
+  sortOrder: 'descend',
+  searchText: '',
+})
+const fetchPosts = async () => {
+  const response = await listCommunityPostVoByPageUsingPost(searchParams, {})
+  if (response.data.code === 0) {
+    // 获取成功
+    communityPosts.value = response.data.data?.records ?? []
+  } else {
+    message.error('获取图片列表失败，' + response.data.message)
+  }
+}
 
 // 模拟热门文章数据，可以和普通文章相同
 const hotcommunityPosts = ref([
@@ -382,8 +424,8 @@ const hotcommunityPosts = ref([
 ])
 
 onMounted(() => {
-  getPostTags();
-  fetchPosts();
+  getPostTags()
+  fetchPosts()
 })
 </script>
 
@@ -733,5 +775,36 @@ onMounted(() => {
   .search-box {
     margin-left: 0;
   }
+}
+
+.highlight {
+  color: #ff4d4f;
+  font-weight: bold;
+  background-color: rgba(255, 77, 79, 0.1);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* 提交按钮样式 */
+:deep(.submit-button) {
+  background: linear-gradient(135deg, #ff8e53 0%, #ff6b6b 100%);
+  border: none;
+  color: white;
+  width: 150px;
+  height: 40px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2);
+  transition: all 0.3s ease;
+}
+
+:deep(.submit-button:hover) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.3);
+}
+
+:deep(.submit-button:active) {
+  transform: translateY(1px);
 }
 </style>

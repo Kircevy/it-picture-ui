@@ -278,6 +278,7 @@ declare namespace API {
     isEssence?: boolean
     isTop?: boolean
     likeCount?: number
+    favourCount?: number
     status?: number
     summary?: string
     tagList?: string[]

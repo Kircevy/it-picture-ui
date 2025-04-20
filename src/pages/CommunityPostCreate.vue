@@ -155,7 +155,10 @@ import { ref, reactive, onMounted } from 'vue'
 import { LeftOutlined, SwapOutlined, UploadOutlined, DeleteOutlined } from '@ant-design/icons-vue'
 import { message, type UploadProps } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
-import { addCommunityPostUsingPost, uploadPostPictureUsingPost } from '@/api/communityPostController'
+import {
+  addCommunityPostUsingPost,
+  uploadPostPictureUsingPost,
+} from '@/api/communityPostController'
 import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css'
 import MdEditor from '@/components/MdEditor.vue'

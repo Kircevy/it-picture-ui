@@ -367,9 +367,10 @@ onMounted(() => {
 /* 过滤器容器布局调整 */
 .filter-container {
   background: rgba(255, 255, 255, 0.9);
-  margin: 0 auto 24px;
+  margin: 0 auto 12px;
   border-radius: 12px;
   padding: 24px;
+  margin-top: 10px;
   display: flex;
   gap: 24px;
   position: relative;

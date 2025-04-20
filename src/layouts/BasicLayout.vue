@@ -1,7 +1,7 @@
 <template>
   <div id="basicLayout">
     <a-layout style="min-height: 100vh">
-      <a-layout-header class="header">
+      <a-layout-header v-if="firstSegment !== 'community'" class="header">
         <GlobalHeader />
       </a-layout-header>
       <a-layout>
@@ -20,6 +20,15 @@
 <script setup lang="ts">
 import GlobalHeader from '@/components/GlobalHeader.vue'
 import GlobalSider from '@/components/GlobalSider.vue'
+import { useRoute } from 'vue-router'
+import { computed } from 'vue'
+
+const route = useRoute();
+const firstSegment = computed(() => {
+  const pathArray = route.path.split('/').filter(Boolean);
+  return pathArray[0] || '';
+});
+
 </script>
 
 <style scoped>
@@ -34,7 +43,7 @@ import GlobalSider from '@/components/GlobalSider.vue'
 #basicLayout .sider {
   background: #fff;
   border-right: 0.5px solid #eee;
-  padding-top: 20px;
+  padding-top: 0px;
 }
 
 #basicLayout :deep(.ant-menu-root) {
@@ -43,9 +52,9 @@ import GlobalSider from '@/components/GlobalSider.vue'
 }
 
 #basicLayout .content {
-  padding: 28px;
+  padding: 0px;
   background: linear-gradient(to right, #fefefe, #fff);
-  margin-bottom: 28px;
+  margin: 0px 10px 28px 10px
 }
 
 #basicLayout .footer {

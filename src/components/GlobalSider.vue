@@ -200,7 +200,7 @@ const doMenuClick = ({ key }) => {
   backdrop-filter: blur(12px);
   box-shadow: 4px 0 20px rgba(31, 38, 135, 0.1);
   border-right: 1px solid rgba(255, 159, 67, 0.1);
-  height: 100vh;
+  height: 100%;
   transition: all 0.3s ease;
 }
 
