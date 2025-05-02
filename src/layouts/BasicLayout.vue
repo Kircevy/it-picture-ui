@@ -7,7 +7,11 @@
       <a-layout>
         <GlobalSider class="sider" />
         <a-layout-content class="content">
-          <router-view />
+          <router-view v-slot="{ Component }">
+            <transition name="slide" mode="out-in">
+              <component :is="Component" />
+            </transition>
+          </router-view>
         </a-layout-content>
       </a-layout>
       <a-layout-footer class="footer">
@@ -23,12 +27,11 @@ import GlobalSider from '@/components/GlobalSider.vue'
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
 
-const route = useRoute();
+const route = useRoute()
 const firstSegment = computed(() => {
-  const pathArray = route.path.split('/').filter(Boolean);
-  return pathArray[0] || '';
-});
-
+  const pathArray = route.path.split('/').filter(Boolean)
+  return pathArray[0] || ''
+})
 </script>
 
 <style scoped>
@@ -54,7 +57,7 @@ const firstSegment = computed(() => {
 #basicLayout .content {
   padding: 0px;
   background: linear-gradient(to right, #fefefe, #fff);
-  margin: 0px 10px 28px 10px
+  margin: 0px 10px 28px 10px;
 }
 
 #basicLayout .footer {

@@ -15,7 +15,7 @@ import SpaceAnalyzePage from '@/pages/SpaceAnalyzePage.vue'
 import SpaceUserManagePage from '@/pages/admin/SpaceUserManagePage.vue'
 import UserExchangeVipPage from '@/pages/UserExchangeVipPage.vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import MssageCenterPage from '@/pages/MessageCenterPage.vue'
+import TimeLinePage from '@/pages/TimeLinePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -88,6 +88,11 @@ const router = createRouter({
       component: () => import('@/pages/CommunityPage.vue'),
     },
     {
+      path: '/community/discovery',
+      name: '发现',
+      component: () => import('@/pages/DiscoveryPage.vue'),
+    },
+    {
       path: '/community/createPost',
       name: '发布文章',
       component: () => import('@/pages/CommunityPostCreate.vue'),
@@ -104,9 +109,9 @@ const router = createRouter({
       component: () => import('@/pages/ChatListPage.vue'),
     },
     {
-      path: '/message-center',
-      name: '消息',
-      component: MssageCenterPage
+      path: '/time-line',
+      name: '时间线',
+      component: TimeLinePage,
     },
     {
       path: '/my_space',

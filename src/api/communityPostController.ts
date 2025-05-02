@@ -77,21 +77,6 @@ export async function getCommunityPostVoByIdUsingGet(
   })
 }
 
-/** likeCommunityPost POST /api/community/post/like */
-export async function likeCommunityPostUsingPost(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.likeCommunityPostUsingPOSTParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.BaseResponseBoolean_>('/api/community/post/like', {
-    method: 'POST',
-    params: {
-      ...params,
-    },
-    ...(options || {}),
-  })
-}
-
 /** listCommunityPostByPage POST /api/community/post/list/page */
 export async function listCommunityPostByPageUsingPost(
   body: API.CommunityPostQueryRequest,
@@ -129,21 +114,6 @@ export async function unfavoriteCommunityPostUsingPost(
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponseBoolean_>('/api/community/post/unfavorite', {
-    method: 'POST',
-    params: {
-      ...params,
-    },
-    ...(options || {}),
-  })
-}
-
-/** unlikeCommunityPost POST /api/community/post/unlike */
-export async function unlikeCommunityPostUsingPost(
-  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.unlikeCommunityPostUsingPOSTParams,
-  options?: { [key: string]: any }
-) {
-  return request<API.BaseResponseBoolean_>('/api/community/post/unlike', {
     method: 'POST',
     params: {
       ...params,

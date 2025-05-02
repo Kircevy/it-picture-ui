@@ -159,6 +159,7 @@ import {
   addCommunityPostUsingPost,
   uploadPostPictureUsingPost,
 } from '@/api/communityPostController'
+import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css'
 import MdEditor from '@/components/MdEditor.vue'
@@ -264,7 +265,7 @@ const submitPost = async () => {
 
     if (response.data.code === 0) {
       message.success('文章发布成功')
-      router.push('/community')
+      router.push(`/community/postDetail/${response.data.data}`)
     } else {
       message.error(`发布失败: ${response.data.message}`)
     }
@@ -277,9 +278,17 @@ const submitPost = async () => {
   }
 }
 
+const loginUserStore = useLoginUserStore();
+
 // 加载社区和标签选项
 onMounted(async () => {
   try {
+    if (!loginUserStore.loginUser.id) {
+      router.replace({
+        path: '/user/login',
+        query: { redirect: '/community/createPost' },
+      })
+    }
     // 这里可以添加加载社区和标签列表的API调用
     // const communitiesResponse = await axios.get('/api/community/list');
     // const tagsResponse = await axios.get('/api/tags/list');

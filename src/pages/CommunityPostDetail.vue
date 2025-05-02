@@ -5,9 +5,21 @@
       <div class="header-content">
         <div class="header-left">
           <div class="logo">
-            <img src="@/assets/logo.png" alt="灵图logo" class="logo-img" />
+            <img src="@/assets/logo.png" alt="灵图logo" class="logo-img" @click="goHome" />
           </div>
-          <h1 class="community-name">{{ postVO?.communityName || '灵图公社' }}</h1>
+
+          <div class="breadcrumb">
+            <h1 class="community-name">{{ postVO?.communityName || '灵图公社' }}</h1>
+            <a-breadcrumb>
+              <a-breadcrumb-item>
+                <router-link to="/">首页</router-link>
+              </a-breadcrumb-item>
+              <a-breadcrumb-item>
+                <router-link to="/community">社区</router-link>
+              </a-breadcrumb-item>
+              <a-breadcrumb-item>文章详情</a-breadcrumb-item>
+            </a-breadcrumb>
+          </div>
         </div>
         <div class="header-right">
           <RouterLink to="/community/createPost">
@@ -97,6 +109,11 @@
           <!-- 使用pre标签渲染纯文本内容，保留换行和格式 -->
           <pre class="content-text" v-else>{{ postVO.content }}</pre>
         </div>
+        <!-- 评论区 -->
+        <a-divider/>
+        <div ref="commentsRef">
+          <comment-section :post-id="props.id" @comment-added="handleCommentAdded" @comment-deleted="handleCommentDeleted"/>
+        </div>
       </div>
 
       <!-- 右侧作者信息和其他文章 -->
@@ -109,10 +126,10 @@
           />
           <div class="author-details">
             <div class="author-name-large">{{ postVO?.userName }}</div>
-            <div class="author-bio">专注于Java技术栈，Spring生态系统的实践者</div>
+            <div class="author-bio">{{ postVO?.userProfile }}</div>
             <div class="author-stats">
               <div class="stat">
-                <span class="stat-value">128</span>
+                <span class="stat-value">{{ postVO?.postNumber }}篇</span>
                 <span class="stat-label">文章</span>
               </div>
               <div class="stat">
@@ -120,32 +137,20 @@
                 <span class="stat-label">粉丝</span>
               </div>
             </div>
-            <a-button type="primary" class="follow-btn">关注</a-button>
+            <a-button v-if="loginUser?.id !== postVO?.userId" type="primary" class="follow-btn"
+              >关注</a-button
+            >
           </div>
         </div>
 
         <div class="related-posts">
           <h3>作者的其他文章</h3>
           <div class="post-list">
-            <div class="related-post-item">
-              <div class="post-title">Spring Cloud微服务架构实战</div>
+            <div class="related-post-item" v-for="item in postVO?.postDetailVOList" :key="item.id" @click="handlePostClick(item.id || 0)">
+              <div  class="post-other-title">{{ item?.title }}</div>
               <div class="post-meta">
-                <span class="post-time">2023-03-15</span>
-                <span class="post-views"><eye-outlined /> 2.1k</span>
-              </div>
-            </div>
-            <div class="related-post-item">
-              <div class="post-title">Java并发编程最佳实践</div>
-              <div class="post-meta">
-                <span class="post-time">2023-02-28</span>
-                <span class="post-views"><eye-outlined /> 1.8k</span>
-              </div>
-            </div>
-            <div class="related-post-item">
-              <div class="post-title">Spring Security实战指南</div>
-              <div class="post-meta">
-                <span class="post-time">2023-01-20</span>
-                <span class="post-views"><eye-outlined /> 1.5k</span>
+                <span class="post-time">{{ formatDate(item?.createTime) }}</span>
+                <span class="post-views"><eye-outlined />{{ item?.likeCount }}</span>
               </div>
             </div>
           </div>
@@ -169,9 +174,16 @@ import { isBizLikedUsingGet, addLikeRecordUsingPost } from '@/api/likeRecordCont
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
 import MarkdownIt from 'markdown-it'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 // 引入API类型命名空间
 import '@/api/typings.d.ts'
+import { useLoginUserStore } from '@/stores/useLoginUserStore'
+import CommentSection from '@/pages/CommentSection.vue'
+
+const router = useRouter()
+
+const loginUserStore = useLoginUserStore()
+const loginUser = loginUserStore.loginUser
 
 const md = new MarkdownIt({
   html: true,
@@ -303,12 +315,35 @@ const handleFavorite = () => {
   }
 }
 
+// 点击文章跳转到详情页
+const handlePostClick = (id: number) => {
+  window.open(`/community/postDetail/${id}`, '_blank');
+  // router.replace({
+  //   path: `/community/postDetail/${id}`,
+  // })
+}
+
 // 滚动到评论区
 const scrollToComments = () => {
-  // 实际项目中应该滚动到评论区域
-  // 如果有评论区元素可以使用下面的代码：
-  // document.querySelector('.comments-section')?.scrollIntoView({ behavior: 'smooth' })
+  commentsRef.value?.scrollIntoView({ behavior: 'smooth' })
 }
+
+// 评论区引用
+const commentsRef = ref<HTMLElement | null>(null)
+
+// 当添加评论时更新评论计数
+const handleCommentAdded = () => {
+  if (postVO.value) {
+    postVO.value.commentCount = (postVO.value.commentCount || 0) + 1
+  }
+}
+
+const handleCommentDeleted = () => {
+  if (postVO.value) {
+    postVO.value.commentCount = (postVO.value.commentCount || 1) - 1;
+  }
+}
+
 
 // 当前用户是否点赞了
 const isUserLiked = async () => {
@@ -326,6 +361,11 @@ const isUserLiked = async () => {
   } catch (error) {
     console.error('查询点赞状态出错:', error)
   }
+}
+
+// 返回首页
+const goHome = () => {
+  router.push('/')
 }
 </script>
 
@@ -367,6 +407,13 @@ const isUserLiked = async () => {
   gap: 15px;
 }
 
+.breadcrumb {
+  display: flex;
+  justify-content: center;
+  flex-direction: row;
+  gap: 5px;
+}
+
 .logo {
   display: flex;
   align-items: center;
@@ -375,12 +422,16 @@ const isUserLiked = async () => {
 .logo-img {
   height: 32px;
   width: auto;
+  cursor: pointer;
 }
 
 .community-name {
   font-size: 18px;
   font-weight: bold;
-  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
   color: #1890ff;
 }
 
@@ -520,11 +571,16 @@ const isUserLiked = async () => {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
 }
 
-.post-title {
-  font-size: 24px;
+.post-other-title {
+  font-size: 16px;
   font-weight: bold;
-  margin-bottom: 20px;
+  margin-bottom: 5px;
   color: #333;
+  cursor: pointer;
+}
+
+.post-other-title:hover {
+  color: #1890ff;
 }
 
 .post-summary {
@@ -713,6 +769,7 @@ const isUserLiked = async () => {
   padding: 10px 0;
   border-bottom: 1px solid #f0f0f0;
 }
+
 
 .related-post-item:last-child {
   border-bottom: none;

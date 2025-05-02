@@ -107,6 +107,12 @@ declare namespace API {
     message?: string
   }
 
+  type BaseResponsePageCommentVO_ = {
+    code?: number
+    data?: PageCommentVO_
+    message?: string
+  }
+
   type BaseResponsePageCommunityPost_ = {
     code?: number
     data?: PageCommunityPost_
@@ -209,6 +215,43 @@ declare namespace API {
     message?: string
   }
 
+  type CommentAddRequest = {
+    content?: string
+    parentId?: number
+    postId?: number
+    replyUserId?: number
+    rootId?: number
+  }
+
+  type CommentQueryRequest = {
+    current?: number
+    essenceOnly?: boolean
+    hotOrder?: boolean
+    pageSize?: number
+    postId?: number
+    sortField?: string
+    sortOrder?: string
+    topOnly?: boolean
+  }
+
+  type CommentVO = {
+    childCount?: number
+    children?: CommentVO[]
+    content?: string
+    createTime?: string
+    hasLiked?: boolean
+    id?: number
+    likeCount?: number
+    parentId?: number
+    postId?: number
+    replyUserId?: number
+    replyUserName?: string
+    rootId?: number
+    userAvatar?: string
+    userId?: number
+    userName?: string
+  }
+
   type CommunityPost = {
     commentCount?: number
     communityId?: number
@@ -281,6 +324,8 @@ declare namespace API {
     isEssence?: boolean
     isTop?: boolean
     likeCount?: number
+    postDetailVOList?: PostDetailVO[]
+    postNumber?: number
     status?: number
     summary?: string
     tagList?: string[]
@@ -288,6 +333,7 @@ declare namespace API {
     userAvatar?: string
     userId?: number
     userName?: string
+    userProfile?: string
     viewCount?: number
   }
 
@@ -369,12 +415,7 @@ declare namespace API {
 
   type isBizLikedUsingGETParams = {
     /** objectId */
-    objectId?: number
-  }
-
-  type likeCommunityPostUsingPOSTParams = {
-    /** id */
-    id?: number
+    objectId: number
   }
 
   type LikeRecordFormDTO = {
@@ -413,6 +454,14 @@ declare namespace API {
     taskId?: string
     taskMetrics?: TaskMetrics
     taskStatus?: string
+  }
+
+  type PageCommentVO_ = {
+    current?: number
+    pages?: number
+    records?: CommentVO[]
+    size?: number
+    total?: number
   }
 
   type PageCommunityPost_ = {
@@ -610,6 +659,14 @@ declare namespace API {
     url?: string
     user?: UserVO
     userId?: number
+  }
+
+  type PostDetailVO = {
+    createTime?: string
+    id?: number
+    likeCount?: number
+    title?: string
+    viewCount?: number
   }
 
   type SearchPictureByColorRequest = {
@@ -822,11 +879,6 @@ declare namespace API {
   }
 
   type unfavoriteCommunityPostUsingPOSTParams = {
-    /** id */
-    id?: number
-  }
-
-  type unlikeCommunityPostUsingPOSTParams = {
     /** id */
     id?: number
   }

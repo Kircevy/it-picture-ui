@@ -34,9 +34,9 @@
             <home-outlined />
             <span>推荐</span>
           </div>
-          <div class="menu-item">
+          <div class="menu-item" @click="navigateToDiscovery">
             <fire-outlined />
-            <span>热门</span>
+            <span>发现</span>
           </div>
           <div class="menu-item">
             <star-outlined />
@@ -62,10 +62,15 @@
       <!-- 中间文章列表 -->
       <div class="main-content">
         <div class="content-tabs">
-          <a-tabs v-model:activeKey="activeTab" >
-            <a-tab-pane key="recommend" tab="推荐" >
-              <div class="post-list" >
-                <div v-for="(post, index) in communityPosts" :key="index" class="post-item" @click="handlePostClick(post.id)">
+          <a-tabs v-model:activeKey="activeTab">
+            <a-tab-pane key="recommend" tab="推荐">
+              <div class="post-list">
+                <div
+                  v-for="(post, index) in communityPosts"
+                  :key="index"
+                  class="post-item"
+                  @click="handlePostClick(post?.id || 0)"
+                >
                   <div class="post-info">
                     <div class="post-title" v-html="highlightText(post?.title)"></div>
                     <div class="post-summary" v-html="highlightText(post?.summary)"></div>
@@ -98,27 +103,38 @@
             </a-tab-pane>
             <a-tab-pane key="hot" tab="热门文章">
               <div class="post-list">
-                <!-- 热门文章列表，与推荐相同，实际项目中可根据不同接口展示 -->
-                <div v-for="(post, index) in hotcommunityPosts" :key="index" class="post-item">
+                <div
+                  v-for="(post, index) in hotCommunityPosts"
+                  :key="index"
+                  class="post-item"
+                  @click="handlePostClick(post?.id || 0)"
+                >
                   <div class="post-info">
-                    <div class="post-title" v-html="highlightText(post.title)"></div>
-                    <div class="post-summary" v-html="highlightText(post.summary)"></div>
+                    <div class="post-title" v-html="highlightText(post?.title)"></div>
+                    <div class="post-summary" v-html="highlightText(post?.summary)"></div>
                     <div class="post-meta">
-                      <span class="author">{{ post.author }}</span>
-                      <span class="time">{{ post.time }}</span>
+                      <img
+                        :src="post?.userAvatar || '/default-avatar.png'"
+                        class="avatar"
+                        alt="user avatar"
+                      />
+                      <span class="author">{{ post?.userName }}</span>
+                      <span class="time">{{
+                        dayjs(post?.createTime).format('YYYY-MM-DD HH:mm:ss')
+                      }}</span>
                       <span class="tags">
-                        <a-tag v-for="tag in post.tags" :key="tag" :color="getTagColor(tag)">
+                        <a-tag v-for="tag in post?.tagList" :key="tag" :color="getTagColor(tag)">
                           {{ tag }}
                         </a-tag>
                       </span>
                       <span class="stats">
-                        <eye-outlined /> {{ post.views }} <like-outlined /> {{ post.likes }}
-                        <message-outlined /> {{ post.comments }}
+                        <eye-outlined /> {{ post?.viewCount }} <like-outlined />
+                        {{ post?.likeCount }} <message-outlined /> {{ post?.commentCount }}
                       </span>
                     </div>
                   </div>
-                  <div class="post-cover" v-if="post.cover">
-                    <img :src="post.cover" :alt="post.title" />
+                  <div class="post-cover" v-if="post?.imageUrl">
+                    <img :src="post?.imageUrl" :alt="post?.title" />
                   </div>
                 </div>
               </div>
@@ -203,41 +219,16 @@
         <div class="hot-post-section">
           <h3>热门文章</h3>
           <div class="hot-post-list">
-            <div class="hot-post-item">
-              <div class="hot-post-title">
-                Stable Diffusion太慢？国内高并发AI绘画方案，5倍速+99%可用性
-              </div>
+            <div
+              v-for="(post, index) in hotCommunityPosts.slice(0, 5)"
+              :key="index"
+              class="hot-post-item"
+              @click="handlePostClick(post.id || 0)"
+            >
+              <div class="hot-post-title" v-html="highlightText(post?.title)"></div>
               <div class="hot-post-meta">
-                <span><eye-outlined /> 3.2万</span>
-                <span><like-outlined /> 526</span>
-              </div>
-            </div>
-            <div class="hot-post-item">
-              <div class="hot-post-title">DeepSeek-R1本地部署指南：Windows和Mac平台的部署流程</div>
-              <div class="hot-post-meta">
-                <span><eye-outlined /> 1.5万</span>
-                <span><like-outlined /> 432</span>
-              </div>
-            </div>
-            <div class="hot-post-item">
-              <div class="hot-post-title">DeepSeek顺中的文明印记：《医心方》</div>
-              <div class="hot-post-meta">
-                <span><eye-outlined /> 0.8万</span>
-                <span><like-outlined /> 218</span>
-              </div>
-            </div>
-            <div class="hot-post-item">
-              <div class="hot-post-title">DeepSeek顺中的文明印记：《千金方》</div>
-              <div class="hot-post-meta">
-                <span><eye-outlined /> 1.1万</span>
-                <span><like-outlined /> 342</span>
-              </div>
-            </div>
-            <div class="hot-post-item">
-              <div class="hot-post-title">使用Vue3和TypeScript构建高性能Web应用：最佳实践</div>
-              <div class="hot-post-meta">
-                <span><eye-outlined /> 2.7万</span>
-                <span><like-outlined /> 489</span>
+                <span><eye-outlined /> {{ post?.viewCount }}</span>
+                <span><like-outlined /> {{ post?.likeCount }}</span>
               </div>
             </div>
           </div>
@@ -259,18 +250,20 @@ import {
   LikeOutlined,
   MessageOutlined,
 } from '@ant-design/icons-vue'
-import { getTagListUsingGet } from '@/api/tagController.ts'
-import { listCommunityPostVoByPageUsingPost } from '@/api/communityPostController.ts'
+import { getTagListUsingGet } from '@/api/tagController'
+import { listCommunityPostVoByPageUsingPost } from '@/api/communityPostController'
 import { message } from 'ant-design-vue'
 // 使用 dayjs 等库格式化
 import dayjs from 'dayjs'
 import router from '@/router'
+// 引入API命名空间
+import '@/api/typings.d.ts'
 
 // 点击文章跳转到详情页
-const handlePostClick = (id : number) => {
+const handlePostClick = (id: number) => {
+  // window.open(`/community/postDetail/${id}`, '_blank');
   router.push({
     path: `/community/postDetail/${id}`,
-    // params: { id }         // 传递参数
   })
 }
 
@@ -297,6 +290,7 @@ const highlightText = (text: string | undefined) => {
     const regex = new RegExp(`(${escapedWord})`, 'gi')
     highlightedText = highlightedText.replace(regex, '<span class="highlight">$1</span>')
   }
+
   // 应用高亮
   // searchWords.forEach((word) => {
   //   const escapedWord = escapeRegExp(word.trim())
@@ -342,6 +336,7 @@ const getPostTags = async () => {
 
 // 获取文章数据
 const communityPosts = ref<API.CommunityPostVO[]>([])
+const hotCommunityPosts = ref<API.CommunityPostVO[]>([])
 const searchParams = reactive<API.CommunityPostQueryRequest>({
   current: 1,
   pageSize: 10,
@@ -349,83 +344,44 @@ const searchParams = reactive<API.CommunityPostQueryRequest>({
   sortOrder: 'descend',
   searchText: '',
 })
+
+const hotSearchParams = reactive<API.CommunityPostQueryRequest>({
+  current: 1,
+  pageSize: 10,
+  sortField: 'likeCount',
+  sortOrder: 'descend',
+  searchText: '',
+  hotOrder: true, // 热门排序标志
+})
+
 const fetchPosts = async () => {
   const response = await listCommunityPostVoByPageUsingPost(searchParams, {})
   if (response.data.code === 0) {
     // 获取成功
     communityPosts.value = response.data.data?.records ?? []
   } else {
-    message.error('获取图片列表失败，' + response.data.message)
+    message.error('获取推荐文章失败，' + response.data.message)
   }
 }
 
-// 模拟热门文章数据，可以和普通文章相同
-const hotcommunityPosts = ref([
-  {
-    title: 'SpringBoot 3.0新特性详解及实战应用',
-    summary:
-      '本文全面介绍了SpringBoot 3.0的核心新特性，包括对GraalVM原生镜像的支持、Spring 6整合、Jakarta EE 9+迁移等，并通过实际案例展示了如何利用这些特性提升应用性能。',
-    author: 'Java架构师',
-    time: '2023-04-11',
-    tags: ['Spring Boot', 'Java', '后端'],
-    views: 21354,
-    likes: 512,
-    comments: 67,
-    cover: 'https://picsum.photos/id/242/200/150',
-  },
-  {
-    title: 'NextJS 13深度解析：App Router的革命性变化',
-    summary:
-      '本文深入剖析了NextJS 13引入的App Router架构，详细讲解了Server Components、嵌套路由、数据获取新方式等革命性变化，以及如何从Pages Router平滑迁移。',
-    author: 'React专家',
-    time: '2023-04-09',
-    tags: ['NextJS', 'React', '前端框架'],
-    views: 18762,
-    likes: 423,
-    comments: 51,
-    cover: 'https://picsum.photos/id/243/200/150',
-  },
-  {
-    title: '深度学习在图像处理中的应用：从理论到实践',
-    summary:
-      '本文系统介绍了深度学习在图像处理领域的最新应用，包括图像分类、目标检测、图像分割和风格迁移等技术的原理及实现方法，并提供了完整的实战案例。',
-    author: 'AI研究员',
-    time: '2023-04-07',
-    tags: ['深度学习', '图像处理', 'AI'],
-    views: 16543,
-    likes: 378,
-    comments: 43,
-    cover: 'https://picsum.photos/id/244/200/150',
-  },
-  {
-    title: 'Docker容器化部署全栈应用：最佳实践与优化策略',
-    summary:
-      '本文分享了使用Docker容器化部署全栈应用的完整流程，涵盖了前后端服务、数据库、缓存等组件的容器化策略，以及在生产环境中的性能优化和安全加固方法。',
-    author: 'DevOps工程师',
-    time: '2023-04-04',
-    tags: ['Docker', '容器化', 'DevOps'],
-    views: 14297,
-    likes: 346,
-    comments: 38,
-    cover: 'https://picsum.photos/id/245/200/150',
-  },
-  {
-    title: '微服务架构下的API设计原则与实践',
-    summary:
-      '本文探讨了微服务架构中API设计的核心原则，包括RESTful规范、版本控制、错误处理、文档生成等关键环节，并结合真实项目案例分析了常见的设计陷阱及解决方案。',
-    author: '系统架构师',
-    time: '2023-04-02',
-    tags: ['微服务', 'API设计', '系统架构'],
-    views: 13854,
-    likes: 329,
-    comments: 41,
-    cover: 'https://picsum.photos/id/246/200/150',
-  },
-])
+const fetchHotPosts = async () => {
+  const response = await listCommunityPostVoByPageUsingPost(hotSearchParams, {})
+  if (response.data.code === 0) {
+    // 获取成功
+    hotCommunityPosts.value = response.data.data?.records ?? []
+  } else {
+    message.error('获取热门文章失败，' + response.data.message)
+  }
+}
+
+const navigateToDiscovery = () => {
+  router.push('/community/discovery')
+}
 
 onMounted(() => {
   getPostTags()
   fetchPosts()
+  fetchHotPosts()
 })
 </script>
 
